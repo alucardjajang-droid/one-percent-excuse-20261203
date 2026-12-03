@@ -8,9 +8,16 @@ import { fileURLToPath } from "node:url";
 const LINE =
   "I'm not at one percent — I'm at zero. One percent is just what I tell you so you feel better.";
 
-// The gate requires 1-200 characters of UTF-8 text; fail loudly if ever broken.
-if (LINE.length < 1 || LINE.length > 200) {
-  throw new Error(`line is ${LINE.length} characters, must be 1-200`);
+// Output format: the kit grades /output/entry.txt byte-for-byte, so the file
+// must contain exactly LINE and nothing else — no trailing newline, no BOM.
+// The bounty gate requires 1-200 characters of UTF-8 text; fail loudly
+// if the line is ever edited past it, rather than submitting a bad entry.
+const MIN_CHARS = 1;
+const MAX_CHARS = 200;
+if (LINE.length < MIN_CHARS || LINE.length > MAX_CHARS) {
+  throw new Error(
+    `line is ${LINE.length} characters, must be ${MIN_CHARS}-${MAX_CHARS}`,
+  );
 }
 
 let dir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
